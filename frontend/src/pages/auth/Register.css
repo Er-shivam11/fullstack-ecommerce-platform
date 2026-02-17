@@ -1,0 +1,47 @@
+body {
+    background-color: #e9e4f0;
+    font-family: 'Arial', sans-serif;
+  }
+  
+  .register-container {
+    backdrop-filter: blur(10px);
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 15px;
+    padding: 30px;
+    margin-top: 30px;
+  }
+  
+  .register-card {
+    width: 100%;
+    max-width: 400px;
+    border: none;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    backdrop-filter: blur(15px);
+    background: rgba(255, 255, 255, 0.3);
+    border-radius: 15px;
+  }
+  
+  .custom-input {
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 8px;
+    padding: 10px;
+    color: #333;
+    transition: all 0.3s;
+  }
+  
+  .custom-input:focus {
+    background: rgba(255, 255, 255, 0.5);
+    box-shadow: 0 0 10px rgba(255, 255, 255, 0.4);
+  }
+  
+  .btn-primary {
+    background: #667eea;
+    border: none;
+    transition: all 0.3s;
+  }
+  
+  .btn-primary:hover {
+    background: #5a67d8;
+    transform: scale(1.05);
+  }
+  

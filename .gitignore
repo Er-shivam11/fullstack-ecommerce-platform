@@ -1,0 +1,72 @@
+####################################
+# GLOBAL
+####################################
+.DS_Store
+Thumbs.db
+.env
+.env.*
+*.log
+
+####################################
+# PYTHON / DJANGO
+####################################
+# Virtual environments
+.venv/
+venv/
+ENV/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Django specific
+db.sqlite3
+media/
+staticfiles/
+
+# Django secrets
+backend/**/local_settings.py
+
+####################################
+# FASTAPI / GENAI MODELS
+####################################
+genaimodels/.env
+genaimodels/__pycache__/
+genaimodels/**/__pycache__/
+
+####################################
+# NODE / REACT
+####################################
+# Dependencies
+frontend/node_modules/
+
+# Build output
+frontend/dist/
+frontend/build/
+
+# React env files
+frontend/.env
+frontend/.env.*
+
+####################################
+# IDE / EDITOR
+####################################
+.vscode/
+.idea/
+*.swp
+*.swo
+
+####################################
+# TEST / COVERAGE
+####################################
+.coverage
+htmlcov/
+pytest_cache/
+
+####################################
+# OS / TEMP FILES
+####################################
+*.tmp
+*.bak
+*.old

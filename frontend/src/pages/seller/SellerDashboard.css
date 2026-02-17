@@ -1,0 +1,43 @@
+/* Sidebar to stick on the left side */
+.sidebar {
+  position: fixed; /* Sticks the sidebar to the left */
+  top: 0;          /* Aligns it to the top */
+  left: 0;         /* Aligns it to the left */
+  width: 250px;    /* Fixed width of sidebar */
+  height: 100vh;   /* Takes full viewport height */
+  min-height: 100vh;
+  z-index: 100;    /* Ensure it stays on top */
+  padding-top: 50px; /* Space from top */
+  overflow-y: auto; /* Keeps the sidebar scrollable if needed */
+}
+
+/* Content area adjustment */
+.content-area {
+  margin-left: 250px; /* This ensures the content does not overlap the sidebar */
+  padding-top: 20px;  /* Adjust top padding for proper spacing */
+  
+}
+
+.sidebar-item {
+  transition: background-color 0.2s ease, color 0.2s ease;
+  word-break: break-word;
+}
+
+.sidebar-item:hover {
+  background-color: #f1f1f1;
+}
+
+.active-item {
+  background-color: #007bff !important;
+  color: white;
+  font-weight: 600;
+}
+
+.sidebar-icon {
+  width: 20px;
+}
+
+.sidebar-text {
+  flex-grow: 1;
+  white-space: nowrap;
+}

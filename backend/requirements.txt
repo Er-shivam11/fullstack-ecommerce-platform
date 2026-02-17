@@ -1,0 +1,16 @@
+asgiref==3.8.1
+Django==4.2.18
+django-cors-headers==4.6.0
+djangorestframework==3.15.2
+djangorestframework_simplejwt==5.4.0
+mysqlclient==2.2.7
+pillow==11.1.0
+PyJWT==2.10.1
+sqlparse==0.5.3
+tzdata==2025.1
+# boto3                     # AWS SDK for Python
+# django-storages           # For S3 integration
+# gunicorn                  # Production WSGI server
+# psycopg2-binary           # If using PostgreSQL
+# python-dotenv             # For loading .env files
+

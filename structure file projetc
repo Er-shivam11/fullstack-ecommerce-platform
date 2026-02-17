@@ -1,0 +1,310 @@
+total 3 app 
+
+1.backend Django
+2.genaimodels FastAPI
+3.frontend React
+
+
+http://127.0.0.1:8000/
+
+
+
+======================================================================
+
+ecommerce_project/
+│
+├── .venv/                    # Python virtual environment
+│
+├── backend/                  # Django Backend
+│   ├── ecommerce/
+│   │   ├── manage.py             # Django project manager
+│   │   ├── db.sqlite3            # Development Database (use PostgreSQL/MySQL in production)
+│   │   ├── ecommerce/            # Django project configuration
+│   │   │   ├── settings.py       # Settings (REST API, CORS, JWT, etc.)
+│   │   │   ├── urls.py           # Main URL routing
+│   │   │   ├── wsgi.py           # WSGI entry point
+│   │   │   ├── asgi.py           # ASGI entry point (WebSockets)
+│   │   │   ├── __init__.py       # Package initializer
+│   │   │
+│   │   ├── users/                # User Management
+│   │   │   ├── models.py         # User models
+│   │   │   ├── views.py          # User views (Login, Signup, Profile)
+│   │   │   ├── urls.py           # User routes
+│   │   │   ├── serializers.py    # DRF serializers
+│   │   │   ├── permissions.py    # Permission classes
+│   │   │   ├── __init__.py       # Package initializer
+│   │   │
+│   │   ├── products/             # Product Management
+│   │   │   ├── models.py         # Product models (Product, Category, Cart, Wishlist)
+│   │   │   ├── views.py          # Product views (CRUD operations)
+│   │   │   ├── genai_utils.py    # (NEW) Python wrapper to call FastAPI service
+│   │   │   ├── urls.py           # Product routes
+│   │   │   ├── serializers.py    # DRF serializers
+│   │   │   ├── __init__.py       # Package initializer
+│   │   │
+│   │   ├── orders/               # Order Management
+│   │   │   ├── models.py         # Order, OrderItems
+│   │   │   ├── views.py          # Order views (Processing)
+│   │   │   ├── urls.py           # Order routes
+│   │   │   ├── serializers.py    # DRF serializers
+│   │   │   ├── __init__.py       # Package initializer
+│   │   │
+│   │   ├── payments/             # Payment Management
+│   │   │   ├── models.py         # Payment models (Transactions, PaymentMethod)
+│   │   │   ├── views.py          # Payment views (Processing, Verification)
+│   │   │   ├── urls.py           # Payment routes
+│   │   │   ├── serializers.py    # DRF serializers
+│   │   │   ├── gateways.py       # Payment gateway integrations (e.g., Razorpay, Stripe)
+│   │   │   ├── __init__.py       # Package initializer
+│   │   │
+│   │   ├── media/                # Uploaded media files
+├── genaimodels/
+|    ├── .env
+|    ├── requirements.txt
+|    ├── main.py
+|    └── app/
+|        ├── models/
+|        │   ├── anurodhai_models.py
+|        │   ├── genai_model.py
+|        │   └── __pycache__/
+|        ├── routers/
+|        │   ├── anurodhai.py
+|        │   └── __pycache__/
+|        ├── services/
+|        │   ├── anurodhai_service.py
+|        │   └── __pycache__/
+|        └── tests/
+|       └── __pycache__/
+├── frontend/                 # React Frontend
+│   ├── node_modules/             # NPM packages
+│   ├── package.json              # Project dependencies
+│   ├── package-lock.json         # Locked dependencies
+│   ├── src/
+│   │   ├── api/                  # API service files
+│   │   ├── assets/               # Static assets (images, icons, etc.)
+│   │   ├── components/           # Reusable UI components
+│   │   │   ├── Navbar.jsx        
+│   │   │   ├── Footer.jsx        
+│   │   │   ├── ProductCard.jsx   
+│   │   │   ├── CartItem.jsx      
+│   │   │   ├── AuthForm.jsx      
+│   │   │
+│   │   ├── pages/                # Application pages
+│   │   │   ├── home.jsx  
+│   │   │   ├── home.css  
+│   │   │   │
+│   │   │   ├── admin/            
+│   │   │   │   ├── AdminDashboard.jsx
+│   │   │   │   ├── UserList.jsx
+│   │   │   │   ├── Profile.jsx
+│   │   │   │   ├── AdminDashboard.css
+│   │   │   │   ├── Profile.css
+│   │   │   │
+│   │   │   ├── auth/             
+│   │   │   │   ├── Login.jsx
+│   │   │   │   ├── Register.jsx
+│   │   │   │   ├── Login.css
+│   │   │   │   ├── Register.css
+│   │   │   │
+│   │   │   ├── cart/             
+│   │   │   │   ├── Cart.jsx
+│   │   │   │   ├── CheckoutForm.jsx
+│   │   │   │
+│   │   │   ├── category/         
+│   │   │   │   ├── CategoryList.jsx
+│   │   │   │   ├── CategoryProducts.jsx
+│   │   │   │
+│   │   │   ├── products/         
+│   │   │   │   ├── ProductDetail.jsx
+│   │   │   │   ├── ProductList.jsx
+│   │   │   │
+│   │   │   ├── seller/           
+│   │   │   │   ├── BulkProductUpload.jsx
+│   │   │   │   ├── EditProduct.jsx
+│   │   │   │   ├── ManageCategories.jsx
+│   │   │   │   ├── ProductTableView.jsx
+│   │   │   │   ├── SellerCategoryList.jsx
+│   │   │   │   ├── SellerDashboard.jsx
+│   │   │   │   ├── SellerProductList.jsx
+│   │   │   │   ├── SellerProfile.jsx
+│   │   │   │   ├── ShopOverViews.jsx
+│   │   │   │   ├── ShopSetup.jsx
+│   │   │   │   ├── SellerDashboard.css
+│   │   │   │
+│   │   │   ├── user/             
+│   │   │   │   ├── CustomerDashboard.jsx
+│   │   │   │   ├── Wishlist.jsx
+│   │   │   │   ├── CustomerDashboard.css
+│   │   │
+│   │   ├── context/              # Context API for state management
+│   │   │   ├── AuthContext.jsx   
+│   │   │   ├── CartContext.jsx   
+│   │   │
+│   │   ├── App.jsx               # Root component
+│   │   ├── main.jsx              # Main entry point
+│   │   ├── index.css             # Global styles
+│
+└── .gitignore                   
+└── index.html                   
+└── package.json                   
+
+
+===============================================================
+uvicorn app.main:app --reload --port 8001
+http://127.0.0.1:8001/docs
+
+================================================================
+
+├── data_engineering/              # Analytics + pipelines
+│   ├── airflow/
+│   │   └── dags/
+│   ├── dbt/
+│   ├── snowflake/
+│   ├── ingestion/
+│   └── analytics/
+│
+├── ml/                            # ML / GenAI services
+│   ├── models/
+│   │   ├── eta_prediction/
+│   │   ├── fraud_detection/
+│   │   └── recommendation/
+│   ├── llm/
+│   │   ├── chatbot/
+│   │   └── embeddings/
+│   └── inference_api/
+│
+├── events/                        # Kafka-ready folder
+│   ├── producers/
+│   ├── consumers/
+│   └── schemas/
+│
+├── infra/                         # Infrastructure & DevOps
+│   ├── docker/
+│   ├── kubernetes/
+│   ├── terraform/
+│   └── ci-cd/
+│
+├── security/                      # Auth, RBAC, compliance
+│   ├── rbac/
+│   ├── audit_logs/
+│   ├── pii_masking/
+│   └── compliance/
+│
+└── docs/                          # Documentation
+    ├── architecture.md
+    ├── system_design.md
+    └── onboarding.md
+
+================================================================
+
+microservice
+
+
+
+ecommerce_microservices/
+│
+├── gateway/                         # API Gateway (FastAPI/Express/NGINX/GraphQL)
+│   ├── gateway.py                   # Routes to internal microservices
+│   ├── Dockerfile
+│   └── config/
+│       └── routes.yaml
+│
+├── services/
+│   ├── users_service/              # Django Project for User Management
+│   │   ├── manage.py
+│   │   ├── users_service/
+│   │   │   ├── settings.py
+│   │   │   ├── urls.py
+│   │   ├── users/                  # Django app
+│   │   ├── requirements.txt
+│   │   ├── Dockerfile
+│   │   └── .env
+│
+│   ├── products_service/           # Django Project for Products
+│   │   ├── manage.py
+│   │   ├── products_service/
+│   │   │   ├── settings.py
+│   │   │   ├── urls.py
+│   │   ├── products/               # Django app
+│   │   ├── requirements.txt
+│   │   ├── Dockerfile
+│   │   └── .env
+│
+│   ├── orders_service/             # Django Project for Orders
+│   │   ├── manage.py
+│   │   ├── orders_service/
+│   │   │   ├── settings.py
+│   │   │   ├── urls.py
+│   │   ├── orders/
+│   │   ├── requirements.txt
+│   │   ├── Dockerfile
+│   │   └── .env
+│
+│   ├── payments_service/           # Django Project for Payments
+│   │   ├── manage.py
+│   │   ├── payments_service/
+│   │   │   ├── settings.py
+│   │   │   ├── urls.py
+│   │   ├── payments/
+│   │   ├── requirements.txt
+│   │   ├── Dockerfile
+│   │   └── .env
+│
+│   └── shared_lib/                 # Optional: Shared logic or utilities
+│       ├── auth_utils.py
+│       ├── email_utils.py
+│
+├── frontend/                        # React Frontend
+│   ├── package.json
+│   ├── src/
+│   │   ├── api/                    # Each service has its own API file
+│   │   │   ├── userAPI.js
+│   │   │   ├── productAPI.js
+│   │   │   ├── orderAPI.js
+│   │   │   ├── paymentAPI.js
+│   │   ├── components/
+│   │   ├── pages/
+│   │   ├── App.jsx
+│   │   └── main.jsx
+│
+├── docker-compose.yml              # Orchestration for all services
+├── .env                            # Global environment vars
+└── README.md
+=========================================================================================
+
+
+ecommerce/
+│
+├── backend/                # Django Backend
+│   ├── ecommerce/          # Django settings
+│   ├── accounts/           # User Auth: Register/Login/Logout, Roles
+│   ├── products/           # Product models, views, search, categories
+│   ├── orders/             # Order, Cart, Checkout, Status
+│   └── manage.py
+│
+├──genaimodels/
+|   ├── app/                  
+|   ├── main.py                   # FastAPI app initialization and router inclusion
+|   ├── routers/                  # All your FastAPI routers
+|   │   └── anurodhai.py          # Router file for AnurodhAI endpoints
+|   ├── models/                   # Combined models for requests and responses
+|   │   └── anurodhai_models.py   # Combined models file for requests and responses
+|   ├── services/                 # Business logic handling
+|       └── anurodhai_service.py  # Service for AnurodhAI API logic
+│
+├── .env                          # Environment variables (e.g., GOOGLE_API_KEY)
+├── requirements.txt              # List of dependencies (FastAPI, google-generativeai, etc.)
+├── Dockerfile                    # If deploying with Docker (containerized app)
+└── README.md                     # Project documentation
+│
+├── frontend/               # React App
+│   ├── src/
+│   │   ├── components/
+│   │   ├── pages/
+│   │   ├── App.jsx
+│   │   └── main.jsx
+│   └── package.json
+│
+├── .env
+├── requirements.txt
+└── README.md
