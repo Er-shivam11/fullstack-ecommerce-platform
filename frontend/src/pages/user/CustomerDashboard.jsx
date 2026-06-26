@@ -1,75 +1,98 @@
 import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  FaShoppingCart, FaHistory, FaHeart, FaUser, FaCog,
-  FaGift, FaUserFriends, FaStar, FaUndo, FaCreditCard, FaHeadset
+  FaShoppingCart,
+  FaHeart,
+  FaUser,
+  FaUserFriends,
+  FaStar,
+  FaCreditCard,
+  FaHeadset,
 } from "react-icons/fa";
-import Profile from "../admin/Profile"; // Adjust path
+
+import Profile from "../admin/Profile";
+import OrderList from "../order/OrderList";
 
 const customerMenu = [
-  { name: "My Orders", icon: <FaShoppingCart />, content: "Track and manage your orders." },
-  { name: "Order History", icon: <FaHistory />, content: "View past purchases and invoices." },
-  { name: "Wishlist", icon: <FaHeart />, content: "Your saved favorite products." },
-  { name: "Profile Settings", icon: <FaUser />, content: "Edit your personal details and address." },
-  { name: "Account Settings", icon: <FaCog />, content: "Manage your account preferences." },
-  { name: "Loyalty & Rewards", icon: <FaGift />, content: "Earn points & redeem rewards." },
-  { name: "Referral Program", icon: <FaUserFriends />, content: "Invite friends & get discounts." },
-  { name: "Track Returns & Refunds", icon: <FaUndo />, content: "Monitor refund status." },
-  { name: "Product Recommendations", icon: <FaStar />, content: "Personalized product suggestions." },
-  { name: "Saved Payment Methods", icon: <FaCreditCard />, content: "Manage your stored cards securely." },
-  { name: "Support & Help", icon: <FaHeadset />, content: "Need assistance? Contact support." }
+  { name: "My Orders", icon: <FaShoppingCart /> },
+  { name: "Wishlist", icon: <FaHeart /> },
+  { name: "Profile Settings", icon: <FaUser /> },
+  { name: "Referral Program", icon: <FaUserFriends /> },
+  { name: "Product Recommendations", icon: <FaStar /> },
+  { name: "Saved Payment Methods", icon: <FaCreditCard /> },
+  { name: "Support & Help", icon: <FaHeadset /> },
 ];
 
 const CustomerDashboard = () => {
-  const [activeTab, setActiveTab] = useState(customerMenu[0]);
+  const [activeTab, setActiveTab] = useState("My Orders");
+
+  const renderContent = () => {
+    switch (activeTab) {
+      case "My Orders":
+        return <OrderList />;
+
+      case "Profile Settings":
+        return <Profile />;
+
+      default:
+        return (
+          <div className="flex flex-col items-center justify-center h-64 text-center">
+            <h2 className="text-2xl font-semibold text-gray-800 mb-2">
+              {activeTab}
+            </h2>
+            <p className="text-gray-600 mb-4">
+              This feature is coming soon.
+            </p>
+            <span className="px-4 py-2 bg-indigo-100 text-indigo-700 rounded-lg text-sm font-medium">
+              Under Development
+            </span>
+          </div>
+        );
+    }
+  };
 
   return (
     <div className="flex flex-col md:flex-row min-h-screen bg-gray-100">
       {/* Sidebar */}
-      <div className="w-full md:w-1/4 bg-white shadow-lg p-6 flex flex-col">
-        <h2 className="text-2xl font-bold text-indigo-800 text-center mb-6">Customer Dashboard</h2>
-        <div className="flex-1 space-y-2">
+      <aside className="w-full md:w-1/4 bg-white shadow-md p-6">
+        <h2 className="text-2xl font-bold text-indigo-700 text-center mb-6">
+          Customer Dashboard
+        </h2>
+
+        <nav className="space-y-2">
           {customerMenu.map((item) => (
             <div
               key={item.name}
-              onClick={() => setActiveTab(item)}
-              className={`flex items-center gap-3 p-3 rounded-lg cursor-pointer transition-all duration-300
-                ${activeTab.name === item.name 
-                  ? "bg-indigo-600 text-white shadow-md" 
-                  : "hover:bg-indigo-100 text-gray-800"}`}
+              onClick={() => setActiveTab(item.name)}
+              className={`flex items-center gap-3 px-4 py-3 rounded-lg cursor-pointer transition-all
+                ${
+                  activeTab === item.name
+                    ? "bg-indigo-600 text-white shadow"
+                    : "text-gray-700 hover:bg-indigo-50"
+                }`}
             >
               <span className="text-lg">{item.icon}</span>
               <span className="font-medium">{item.name}</span>
             </div>
           ))}
-        </div>
-      </div>
+        </nav>
+      </aside>
 
       {/* Content Area */}
-      <div className="flex-1 p-6">
+      <main className="flex-1 p-6">
         <AnimatePresence mode="wait">
           <motion.div
-            key={activeTab.name}
-            initial={{ opacity: 0, x: 50 }}
+            key={activeTab}
+            initial={{ opacity: 0, x: 40 }}
             animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -50 }}
-            transition={{ duration: 0.4 }}
-            className="bg-white rounded-xl shadow-lg p-6"
+            exit={{ opacity: 0, x: -40 }}
+            transition={{ duration: 0.35 }}
+            className="bg-white rounded-xl shadow p-6 min-h-[400px]"
           >
-            {activeTab.name === "Profile Settings" ? (
-              <Profile />
-            ) : (
-              <>
-                <h2 className="text-2xl font-bold text-gray-900 mb-4">{activeTab.name}</h2>
-                <p className="text-gray-700 mb-6">{activeTab.content}</p>
-                <button className="px-4 py-2 rounded-lg bg-indigo-600 text-white font-semibold hover:bg-indigo-500 transition">
-                  Go to {activeTab.name}
-                </button>
-              </>
-            )}
+            {renderContent()}
           </motion.div>
         </AnimatePresence>
-      </div>
+      </main>
     </div>
   );
 };

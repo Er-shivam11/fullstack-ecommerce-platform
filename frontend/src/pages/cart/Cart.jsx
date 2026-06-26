@@ -100,11 +100,11 @@ const Cart = () => {
                                 <div className="list-group">
                                     {cartItems.map((item) => (
                                         <div key={item.id} className="list-group-item d-flex align-items-center">
-                                            <img src={item.product.image} alt={item.product.name} className="rounded me-3" style={{ width: "60px", height: "60px", objectFit: "cover" }} />
+                                            <img src={item.product_image_url || "/placeholder.png"} alt={item.product_name} className="rounded me-3" style={{ width: "60px", height: "60px", objectFit: "cover" }} />
                                             <div className="flex-grow-1">
-                                                <h6 className="mb-1">{item.product.name}</h6>
-                                                <small className="text-muted">{item.product.description}</small>
-                                                <p className="fw-bold mb-0">₹{item.product.price}</p>
+                                                <h6 className="mb-1">{item.product_name}</h6>
+                                                <small className="text-muted">Product</small>
+                                                <p className="fw-bold mb-0">₹{item.product_price}</p>
                                             </div>
                                             <div className="d-flex align-items-center">
                                                 <button className="btn btn-outline-secondary btn-sm me-1" onClick={() => updateQuantity(item.id, item.quantity - 1)}>-</button>

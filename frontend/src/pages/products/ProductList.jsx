@@ -19,7 +19,7 @@ const ProductList = () => {
     setError(null);
     try {
       const res = await axios.get("http://127.0.0.1:8000/api/products/products/");
-      setProducts(res.data);
+      setProducts(res.data.results || []);
     } catch (err) {
       console.error(err);
       setError("Failed to load products.");
@@ -38,6 +38,10 @@ const ProductList = () => {
       });
       setUser(res.data);
     } catch (err) {
+      if (err.response?.status === 401) {
+        localStorage.clear();
+        navigate("/login");
+      }
       console.error(err);
     }
   };
@@ -101,7 +105,7 @@ const ProductList = () => {
                 >
                   <div className="aspect-square w-full overflow-hidden rounded-lg bg-gray-100">
                     <img
-                      src={product.image}
+                      src={product.image_url || "https://via.placeholder.com/150"}
                       alt={product.name}
                       className="h-full w-full object-cover object-center group-hover:scale-105 transition duration-300"
                     />

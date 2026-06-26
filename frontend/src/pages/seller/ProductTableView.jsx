@@ -22,7 +22,7 @@ const ProductTableView = ({ products, deleteProduct }) => {
                 <td>₹{product.price}</td>
                 <td>
                   <img
-                    src={product.image}
+                    src={product.image_url || "https://via.placeholder.com/50"}
                     alt={product.name}
                     style={{ width: "50px", height: "50px", objectFit: "cover" }}
                   />

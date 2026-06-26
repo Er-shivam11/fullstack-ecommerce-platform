@@ -1,161 +1,160 @@
-from rest_framework.generics import CreateAPIView
-from rest_framework_simplejwt.views import TokenObtainPairView
-from .serializers import SignupSerializer, LogoutSerializer,CustomUserSerializer
-from django.contrib.auth import get_user_model
-from rest_framework.permissions import AllowAny
-from django.contrib.auth import authenticate
-from rest_framework_simplejwt.tokens import RefreshToken
-from rest_framework import status
+from django.contrib.auth import authenticate, get_user_model
+from rest_framework import status, generics
 from rest_framework.views import APIView
-from rest_framework.permissions import IsAuthenticated
-from rest_framework import generics, permissions
 from rest_framework.response import Response
-from rest_framework.views import APIView
-from .models import SellerProfile
-from .serializers import SellerProfileSerializer
-from rest_framework.exceptions import PermissionDenied
-from .serializers import CustomUserSerializer
-from .permissions import IsAdminOrSuperUser
-from utils.email_service import send_email_async
+from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework_simplejwt.tokens import RefreshToken
+
+from .models import UserEvent
+from .serializers import (
+    SignupSerializer,
+    LoginSerializer,
+    LogoutSerializer,
+    CustomUserSerializer,
+    SellerProfileSerializer
+)
+
+from .permissions import IsSeller
+
 User = get_user_model()
 
-# ✅ User Signup API
-from rest_framework.generics import CreateAPIView
-from rest_framework.permissions import AllowAny
-# from .models import User
-from .serializers import SignupSerializer
-from utils.email_service import send_email_async
 
-class SignupView(CreateAPIView):
+class SignupView(generics.CreateAPIView):
+
     queryset = User.objects.all()
+
     serializer_class = SignupSerializer
+
     permission_classes = [AllowAny]
-
-    def perform_create(self, serializer):
-        user = serializer.save()  # Save the user and get the instance
-
-        # Now send welcome email
-        subject = "Welcome to Lux-Mart!"
-        message = "Thank you for registering. Enjoy shopping with us!"
-        recipient_list = [user.email]
-
-        send_email_async(subject, message, recipient_list)
-
-
-
 
 
 class LoginView(APIView):
+
     permission_classes = [AllowAny]
+
     def post(self, request):
-        # Get the credentials from the request
-        username = request.data.get('username')
-        password = request.data.get('password')
 
-        # Authenticate the user
-        user = authenticate(username=username, password=password)
-        
-        if user is not None:
-            # Issue JWT tokens
-            refresh = RefreshToken.for_user(user)
-            user_serializer = CustomUserSerializer(user)
+        serializer = LoginSerializer(data=request.data)
 
-            # Return tokens and user info
-            return Response({
-                'refresh': str(refresh),
-                'access': str(refresh.access_token),
-                'user': user_serializer.data  # Return user data as well
-            }, status=status.HTTP_200_OK)
-        else:
-            return Response({'error': 'Invalid username or password'}, status=status.HTTP_401_UNAUTHORIZED)
+        serializer.is_valid(raise_exception=True)
 
-    def get(self, request):
-        # Return 405 Method Not Allowed for GET requests
-        return Response({'error': 'Method "GET" not allowed for login'}, status=status.HTTP_405_METHOD_NOT_ALLOWED)
+        user = authenticate(
+            username=serializer.validated_data["username"],
+            password=serializer.validated_data["password"],
+        )
 
+        if not user:
 
+            return Response(
+                {"error": "Invalid credentials"},
+                status=status.HTTP_401_UNAUTHORIZED,
+            )
 
+        refresh = RefreshToken.for_user(user)
 
+        UserEvent.objects.create(
+            user=user,
+            event_type=UserEvent.EventType.LOGIN,
+            metadata={
+                "ip": request.META.get("REMOTE_ADDR"),
+                "user_agent": request.META.get("HTTP_USER_AGENT"),
+            },
+        )
 
-from rest_framework.permissions import AllowAny
+        return Response(
+            {
+                "refresh": str(refresh),
+                "access": str(refresh.access_token),
+                "user": CustomUserSerializer(user).data,
+            }
+        )
+
 
 class LogoutView(APIView):
-    permission_classes = [AllowAny]  # Allow logout even if the access token is expired
+
+    permission_classes = [IsAuthenticated]
 
     def post(self, request):
+
         serializer = LogoutSerializer(data=request.data)
-        if serializer.is_valid():
-            try:
-                serializer.save()
-                return Response({"message": "Logout successful"}, status=status.HTTP_205_RESET_CONTENT)
-            except Exception as e:
-                return Response({"error": str(e)}, status=status.HTTP_400_BAD_REQUEST)
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+        serializer.is_valid(raise_exception=True)
+
+        serializer.save()
+
+        UserEvent.objects.create(
+            user=request.user,
+            event_type=UserEvent.EventType.LOGOUT,
+        )
+
+        return Response(
+            {"message": "Logged out"},
+            status=status.HTTP_200_OK,
+        )
+
 
 class UserProfileView(APIView):
-    permission_classes = [IsAuthenticated]  # Only allow authenticated users
+
+    permission_classes = [IsAuthenticated]
 
     def get(self, request):
-        user_serializer = CustomUserSerializer(request.user)
-        return Response(user_serializer.data, status=status.HTTP_200_OK)
 
-    def put(self, request):
-        user = request.user
-        serializer = CustomUserSerializer(user, data=request.data, partial=True)  # Allow partial updates
-        if serializer.is_valid():
-            serializer.save()
-            return Response(serializer.data, status=status.HTTP_200_OK)
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
-    
+        return Response(
+            CustomUserSerializer(request.user).data
+        )
 
+    def patch(self, request):
+
+        serializer = CustomUserSerializer(
+            request.user,
+            data=request.data,
+            partial=True,
+        )
+
+        serializer.is_valid(raise_exception=True)
+
+        serializer.save()
+
+        return Response(serializer.data)
 
 
 class ShopSetupView(APIView):
-    permission_classes = [permissions.IsAuthenticated]
 
-    def post(self, request, *args, **kwargs):
-        if hasattr(request.user, 'seller_profile'):
-            return Response({"message": "Shop already exists!"}, status=400)
+    permission_classes = [IsAuthenticated, IsSeller]
 
-        serializer = SellerProfileSerializer(data=request.data, context={"request": request})
-        if serializer.is_valid():
-            serializer.save()
-            return Response(serializer.data, status=201)
-        return Response(serializer.errors, status=400)
+    def post(self, request):
 
-    def get(self, request, *args, **kwargs):
-        if not hasattr(request.user, 'seller_profile'):
-            return Response({"message": "No shop found. Please set up a shop."}, status=404)
-        
-        serializer = SellerProfileSerializer(request.user.seller_profile)
-        return Response(serializer.data, status=200)
+        serializer = SellerProfileSerializer(
+            data=request.data,
+            context={"request": request},
+        )
 
+        serializer.is_valid(raise_exception=True)
 
+        seller_profile = serializer.save()
 
-class IsAdminUser(permissions.BasePermission):
-    def has_permission(self, request, view):
-        return request.user.is_authenticated and request.user.is_superuser
+        UserEvent.objects.create(
+            user=request.user,
+            event_type=UserEvent.EventType.SELLER_PROFILE_CREATED,
+            metadata={"store_name": seller_profile.store_name},
+        )
 
-class UserListCreateView(generics.ListCreateAPIView):
-    queryset = User.objects.all()
-    serializer_class = CustomUserSerializer
-    permission_classes = [IsAdminOrSuperUser]  # ✅ Restrict to admin/superuser only
-    def get_queryset(self):
-        user = self.request.user
+        return Response(
+            SellerProfileSerializer(seller_profile).data,
+            status=status.HTTP_201_CREATED,
+        )
 
-        if user.is_superuser:
-            # Superuser sees all users except himself
-            return User.objects.exclude(id=user.id)
+    def get(self, request):
 
-        elif user.user_type and user.user_type.id == 1:
-            # Admin sees only sellers and customers (exclude other admins)
-            return User.objects.exclude(user_type__id=1)
+        if not hasattr(request.user, "seller_profile"):
 
-        else:
-            return User.objects.none()
+            return Response(
+                {"detail": "No shop found"},
+                status=status.HTTP_404_NOT_FOUND,
+            )
 
-class UserRetrieveUpdateDestroyView(generics.RetrieveUpdateDestroyAPIView):
-    queryset = User.objects.all()
-    serializer_class = CustomUserSerializer
-    permission_classes = [IsAdminOrSuperUser]  # ✅ Restrict to admin/superuser only
-    lookup_field = 'id'
+        return Response(
+            SellerProfileSerializer(
+                request.user.seller_profile
+            ).data
+        )

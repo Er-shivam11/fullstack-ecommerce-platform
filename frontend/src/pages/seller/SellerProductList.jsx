@@ -23,7 +23,7 @@ const SellerProductList = () => {
       const response = await axios.get("http://127.0.0.1:8000/api/products/products/", {
         headers: { Authorization: `Bearer ${accessToken}` },
       });
-      setProducts(response.data);
+      setProducts(response.data.results || []);
     } catch (error) {
       if (error.response?.status === 401) logoutUser();
       console.error("Error fetching products:", error);

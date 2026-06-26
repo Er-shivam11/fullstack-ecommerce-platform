@@ -34,6 +34,11 @@ const Profile = () => {
       setUser(response.data);
       setFormData(response.data);
     } catch (error) {
+      if (error.response?.status === 401) {
+        // Token expired or invalid, logout
+        localStorage.clear();
+        window.location.href = "/login";
+      }
       console.error("Error fetching user:", error);
     }
   };

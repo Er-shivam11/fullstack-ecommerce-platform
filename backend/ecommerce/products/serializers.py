@@ -1,50 +1,97 @@
 from rest_framework import serializers
-from .models import Category, Product, ProductVariant, Tag, CartItem, Wishlist
+from .models import (
+    Category,
+    Product,
+    ProductVariant,
+    Tag,
+    CartItem,
+    Wishlist
+)
 
-# Category Serializer
+
 class CategorySerializer(serializers.ModelSerializer):
+
     class Meta:
         model = Category
-        fields = '__all__'
+        fields = "__all__"
 
-# Product Serializer
+
+class TagSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = Tag
+        fields = "__all__"
+
+
 class ProductSerializer(serializers.ModelSerializer):
-    category = serializers.PrimaryKeyRelatedField(
-        queryset=Category.objects.all()
+
+    category_detail = CategorySerializer(
+        source="category",
+        read_only=True
     )
-    category_detail = CategorySerializer(source="category", read_only=True)
+
+    image_url = serializers.SerializerMethodField()
 
     class Meta:
         model = Product
-        fields = '__all__'
+
+        fields = [
+            "id",
+            "name",
+            "description",
+            "price",
+            "stock_quantity",
+            "category",
+            "category_detail",
+            "sku",
+            "tags",
+            "image_url",
+        ]
+
+        read_only_fields = (
+            "created_by",
+        )
+
+    def get_image_url(self, obj):
+        request = self.context.get('request')
+        if request and obj.image:
+            return request.build_absolute_uri(obj.image.url)
+        return None
 
 
-# Product Variant Serializer
 class ProductVariantSerializer(serializers.ModelSerializer):
+
     class Meta:
         model = ProductVariant
-        fields = '__all__'
+        fields = "__all__"
 
-# Tag Serializer
-class TagSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = Tag
-        fields = '__all__'
 
-# Cart Item Serializer
 class CartItemSerializer(serializers.ModelSerializer):
-    product = ProductSerializer(read_only=True)  # Avoid unnecessary nested writes
+
+    product_name = serializers.CharField(source='product.name', read_only=True)
+    product_price = serializers.DecimalField(source='product.price', max_digits=10, decimal_places=2, read_only=True)
+    product_image_url = serializers.SerializerMethodField()
 
     class Meta:
         model = CartItem
-        fields = '__all__'
-        extra_kwargs = {'user': {'read_only': True}}  # Prevent manual user assignment
+
+        fields = "__all__"
+
+        read_only_fields = ("user",)
+
+    def get_product_image_url(self, obj):
+        try:
+            request = self.context.get('request')
+            if request and obj.product.image:
+                return request.build_absolute_uri(obj.product.image.url)
+        except Exception:
+            pass
+        return None
 
 
-# Wishlist Serializer
 class WishlistSerializer(serializers.ModelSerializer):
-    products = ProductSerializer(many=True)
 
     class Meta:
         model = Wishlist
-        fields = '__all__'
+        fields = "__all__"
+        read_only_fields = ("user",)

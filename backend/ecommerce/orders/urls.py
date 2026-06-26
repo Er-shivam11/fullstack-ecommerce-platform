@@ -1,9 +1,19 @@
-# orders/urls.py
 from django.urls import path
-from .views import CheckoutView, OrderDetailView,SellerOrderListView
+
+from .views import (
+    CheckoutView,
+    CustomerOrderListView,
+    OrderDetailView,
+    SellerOrderListView,
+)
 
 urlpatterns = [
-    path('checkout/', CheckoutView.as_view(), name='checkout'),
-    path('order/<int:order_id>/', OrderDetailView.as_view(), name='order-detail'),
-    path('seller/', SellerOrderListView.as_view(), name='seller-orders'),
+
+    path("", CustomerOrderListView.as_view()),
+
+    path("checkout/", CheckoutView.as_view()),
+
+    path("order/<int:order_id>/", OrderDetailView.as_view()),
+
+    path("seller/", SellerOrderListView.as_view()),
 ]
