@@ -113,6 +113,8 @@ class CartItem(models.Model):
             models.Index(fields=["user"]),
         ]
 
+        ordering = ['-created_at']
+
     def __str__(self):
         return f"{self.quantity} x {self.product.name}"
 
@@ -124,18 +126,17 @@ class Wishlist(models.Model):
         on_delete=models.CASCADE
     )
 
-    product = models.ForeignKey(
-        Product,
-        on_delete=models.CASCADE
+    products = models.ManyToManyField(
+        Product
     )
 
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        unique_together = ("user", "product")
+        ordering = ['-created_at']
 
     def __str__(self):
-        return f"{self.user.username} - {self.product.name}"
+        return f"{self.user.username} wishlists"
 
 
 class ProductEvent(models.Model):

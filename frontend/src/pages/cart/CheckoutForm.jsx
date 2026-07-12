@@ -24,7 +24,7 @@ const Checkout = () => {
 
   const calculateTotal = () => {
     let subtotal = cartItems.reduce(
-      (acc, item) => acc + item.product.price * item.quantity,
+      (acc, item) => acc + (parseFloat(item.product_price) * item.quantity),
       0
     );
     let discount = subtotal > 1000 ? 100 : 0;
@@ -75,14 +75,13 @@ const Checkout = () => {
 
     const userId = profileResponse.data.id;
     const requestData = {
-      user: userId,
       first_name: fullName.split(" ")[0],
       last_name: fullName.split(" ").slice(1).join(" ") || " ",
       email: formData.email,
       address: formData.address,
       city: formData.city,
       cart: cartItems.map((item) => ({
-        product_id: item?.id,
+        product_id: item.product,
         quantity: item.quantity,
       })),
     };

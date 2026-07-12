@@ -1,3 +1,4 @@
+// src/pages/products/ProductDetail.jsx
 import React, { useEffect, useState, useContext } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import axios from "axios";
@@ -35,7 +36,7 @@ const ProductDetail = () => {
 
     try {
       await axios.post(
-        "http://127.0.0.1:8000/api/products/cart/add",
+        "http://127.0.0.1:8000/api/products/cart/add/",
         { product: product.id, quantity: 1 },
         { headers: { Authorization: `Bearer ${token}` } }
       );

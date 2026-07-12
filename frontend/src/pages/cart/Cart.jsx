@@ -24,7 +24,7 @@ const Cart = () => {
                 const response = await axios.get("http://127.0.0.1:8000/api/products/cart/", {
                     headers: { Authorization: `Bearer ${accessToken}` },
                 });
-                setCartItems(response.data);
+                setCartItems(response.data.results || response.data);
             } catch (err) {
                 console.error("Error fetching cart:", err.response?.data || err);
                 if (err.response && err.response.status === 401) {
@@ -71,7 +71,7 @@ const Cart = () => {
     };
 
     const calculateTotal = () => {
-        let subtotal = cartItems.reduce((acc, item) => acc + item.product.price * item.quantity, 0);
+        let subtotal = cartItems.reduce((acc, item) => acc + (parseFloat(item.product_price) * item.quantity), 0);
         let discount = subtotal > 1000 ? 100 : 0; // ₹100 discount for orders above ₹1000
         let shippingFee = subtotal > 2000 ? 0 : 50; // Free shipping for orders above ₹2000
         let couponDiscount = coupon === "SAVE50" ? 50 : 0; // Sample coupon for ₹50 off
